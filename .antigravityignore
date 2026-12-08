@@ -1,0 +1,53 @@
+# Antigravity Ignore — eco-web-client (React 19 + Vite 6 + TypeScript)
+
+# VCS & IDE
+.git/
+.vscode/
+.idea/
+.DS_Store
+
+# Dependencies & Lockfiles
+node_modules/
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# Build, Cache & Coverage
+dist/
+dist-ssr/
+.vite/
+coverage/
+playwright-report/
+test-results/
+
+# Secrets & Local Env
+.env
+.env.*
+*.local
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Binaries, Fonts & Heavy Media
+public/*.exe
+*.exe
+*.msi
+*.zip
+Pally_Complete/
+*.woff
+*.woff2
+*.ttf
+*.otf
+*.eot
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.gif
+*.ico
+*.mp4
+*.webm
+*.mp3
+*.pdf
