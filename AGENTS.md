@@ -1,0 +1,23 @@
+# AGENTS.md — eco-web-client (Frontend SPA)
+
+## 1. Identity & Architecture
+- **Stack:** React 19 + Vite 6 + Tailwind v4 + React Router v7 -> migrating incrementally to **TypeScript + Feature-Based Architecture (`src/app/`, `src/shared/`, `src/features/*`) + `openapi-typescript`/`openapi-fetch` + TanStack Query v5 + React Hook Form + Zod + Zustand**.
+- **Hosting & Security:** Migrating from Vercel to **Cloudflare Pages** (`*.pages.dev`) with Pages Functions `/api/*` proxy (`HttpOnly; Secure; SameSite=Lax` cookies), Cloudflare Turnstile, Web Analytics, and Sentry.
+- **Docs:** `docs/ARCHITECTURE.md`, `docs/BUSINESS_LOGIC.md`, `docs/TECH_DEBT.md`, `docs/adr/`, `docs/specs/`.
+
+## 2. Commands
+- Dev: `npm run dev`
+- Lint: `npm run lint`
+- Build: `npm run build`
+- Test (once Vitest added): `npm test`
+
+## 3. Hard Rules
+- **Spec-First:** Never implement features/refactors touching > 2 files without an `APPROVED` spec in `docs/specs/<slug>.md`.
+- **Commits & Language:** English Conventional Commits. 100% English code/types/identifiers; Frontend maps Backend `ProblemDetails` `errorCode` to localized Vietnamese/English UI messages.
+- **Feature Boundaries & Security:** Keep domain logic isolated under `src/features/<domain>/{api,components,hooks,pages,types}`. Protect `/admin/*` with `<AdminRoute>`, sanitize HTML with `DOMPurify`, validate `import.meta.env.VITE_*` with Zod, use Direct Signed Upload to Cloudinary, and NEVER commit `.env` or `.exe` binaries.
+- **Owner Clarity:** Explain every Frontend structural change clearly in Backend-friendly terms.
+
+## 4. Orchestration & Token Guardrails
+- **Native Orchestrator First:** Handle small/linear tasks directly in the main `Orchestrator` mode; use `eco-dev` plugin subagents (`architect`/`pr-reviewer` on `inherit`; `implementer`/`qa-guardian` default `flash` for CRUD/UI/lint/routine refactors) for parallel disjoint slices, QA, or PR audits.
+- **Criteria-Based Escalation:** Orchestrator MUST pass `Model: "inherit"` (or `"pro"`) if ANY applies: (a) money/wallet/ledger/payments/auth/token/security; (b) cross-module/cross-repo or API contract/DB schema changes; (c) concurrency/transactions/idempotency; (d) ambiguous spec/design decisions; (e) > ~5 files; (f) `flash` failed once on the slice. *(Frontmatter cannot pin Neon/Carbon/Opus; select it in the chat menu and pass `Model: "inherit"`.)*
+- **Session Reset & Return Contract:** Reset chat session after locking `docs/specs/<slug>.md`. Subagents obey <= 25-line Return Contract; load `react-safe-refactor` and `api-contract-sync` on demand.
