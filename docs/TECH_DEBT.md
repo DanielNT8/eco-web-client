@@ -7,11 +7,11 @@
 
 | ID | Phase | Priority | Title | Key Risk / Focus |
 | :--- | :---: | :---: | :--- | :--- |
-| **FE-01** | 1 | P0 | Protect `/admin/*` with `<AdminRoute>` | Currently ZERO auth/role guard on all 7 Admin routes |
+| **FE-01** | 1 | P0 | **[DONE]** Protect `/admin/*` with `<AdminRoute>` | Completed: `<AdminRoute>`, 403 `ForbiddenPage`, safe Login return redirect |
 | **FE-02** | 1 | P0 | Fix Broken Auth & API Refresh Flow | `api.js` lacks 401 refresh; `process.env.NODE_ENV`; `localStorage` tokens |
-| **FE-03** | 1 | P0 | Repo Hygiene, Asset Renaming & CI Gates | `.env` untracked; `.exe` in Git; asset space/typo/case breaks |
+| **FE-03** | 1 | P0 | **[DONE]** Repo Hygiene, Asset Renaming & CI Gates | Completed: `.env` untracked, `.exe`/dead files removed, ESLint + CI *(post-merge `git filter-repo` pending)* |
 | **FE-04** | 1 | P1 | Migrate Vercel -> Cloudflare Pages (`*.pages.dev`) & Retire Vercel | Pages Functions `/api/*` cookie proxy, Turnstile, `_headers`, delete Vercel |
-| **FE-05** | 2 | P1 | Incremental TypeScript + `openapi-typescript` / `openapi-fetch` | Eliminate DTO drift; localize English `errorCode`s |
+| **FE-05** | 2 | P1 | Incremental TypeScript + `openapi-typescript` / `openapi-fetch` | Consume `eco-api` `/openapi/v1.json` (ready from `BE-01`); localize English `errorCode`s |
 | **FE-06** | 2 | P1 | Feature-Based Migration, `*Page.tsx` Naming & Hardening | Move `src/utils/*`, TanStack Query, RHF/Zod, Direct Signed Upload |
 | **FE-07** | 3 | P2 | Automated Test Pyramid (Vitest + RTL + MSW + Playwright) | 0% test coverage today |
 | **FE-08** | 3 | P2 | Game *Chạm* Profile/Top-Up & AI Assistant UI | Unified game stats, RAG SSE chat, Admin Copilot |
@@ -22,12 +22,12 @@
 
 ### Phase 1 — Security, Auth Bug Fixes, Hygiene & Cloudflare Pages Migration
 
-#### `FE-01` — Protect `/admin/*` Routes with `<AdminRoute>`
-- **Hiện trạng:** Trong `src/App.jsx` (dòng 63–70), cả 7 route `/admin/*` không có lớp kiểm tra đăng nhập/vai trò — ai gõ URL `/admin` đều mở được giao diện Admin.
+#### `FE-01` — Protect `/admin/*` Routes with `<AdminRoute>` *[DONE]*
+- **Hiện trạng:** Hoàn tất bảo vệ toàn bộ 7 route `/admin/*` trong `src/App.jsx` bằng `<AdminRoute>` (`src/app/routes/AdminRoute.jsx`) + trang 403 tiếng Việt (`src/app/routes/ForbiddenPage.jsx`) và redirect hậu đăng nhập chống Open Redirect trong `src/features/auth/Login.jsx`, giữ nguyên `React.lazy` + `Suspense` để khách/user thường không tải Admin JS chunks.
 - **Các bước xử lý:**
-  1. Tạo component `<AdminRoute>` (trong `src/app/routes/AdminRoute.tsx|jsx`) kiểm tra trạng thái đang load session, user đã đăng nhập và `user.role === 'Admin'`.
-  2. Bọc nhóm route `/admin/*` trong `App.jsx` bằng `<AdminRoute>` (nếu chưa đăng nhập chuyển về `/login`, nếu không phải Admin chuyển về `/` hoặc trang 403).
-- **Tiêu chí hoàn thành:** Test RTL/Playwright xác nhận khách và user thường bị chặn khỏi `/admin/*`, trong khi vẫn giữ `React.lazy` + `Suspense`.
+  1. `[DONE]` Tạo `src/app/routes/AdminRoute.jsx` (xử lý đủ 3 trạng thái: `loading` spinner, `!isAuthenticated || !user` -> `/login` kèm `state={{ from: location }}`, `user?.role !== "Admin"` -> `<ForbiddenPage />`, `"Admin"` -> `<Outlet />`).
+  2. `[DONE]` Bọc 7 route `/admin/*` trong `src/App.jsx` bằng `<Route element={<AdminRoute />}>` và cập nhật `src/features/auth/Login.jsx` validate `location.state?.from` an toàn.
+- **Tiêu chí hoàn thành:** Đã xác nhận thủ công trên trình duyệt đủ 4 case (Guest, User 403, Admin F5, và không tải Admin chunks khi chưa đủ quyền); bộ test tự động RTL/Playwright được thực hiện ở `FE-07`.
 
 #### `FE-02` — Fix API Client Config, Unified 401 Refresh Lock & `AuthContext` Bugs
 - **Hiện trạng:** `src/utils/api.js` hoàn toàn thiếu interceptor refresh 401; cả `api.js` và `authApi.js` dùng sai `process.env.NODE_ENV` (chuẩn Vite phải là `import.meta.env.VITE_*`) và hardcode URL Render; `authApi.js` thiếu single-flight lock (nhiều request 401 song song bắn trùng `/refresh-token`); `AuthContext.jsx` gọi `JSON.parse(storedUser)` không `try/catch`, lưu refresh token vào `localStorage`, và `resendVerificationCode` gọi nhầm `/api/auth/forgot-password`.
@@ -38,22 +38,14 @@
   4. Bọc `try/catch` cho mọi parse dữ liệu storage trong `AuthContext` và trỏ `resendVerificationCode` về đúng endpoint gửi lại OTP mới của `eco-api`.
 - **Tiêu chí hoàn thành:** MSW tests xác nhận 3 request 401 đồng thời chỉ kích hoạt đúng 1 lần refresh token; không còn token nhạy cảm trong `localStorage`.
 
-#### `FE-03` — Repo Hygiene, Asset Filename Normalization & CI Gates
-- **Hiện trạng:** File `.env` ở root chưa nằm trong `.gitignore`; `public/CHAMsetup.exe` nằm trực tiếp trong Git; còn thư mục thừa `Pally_Complete/` và 4 file `*Forest.jsx` không dùng; `eslint.config.js` tắt `"no-unused-vars": "off"`; nhiều file/folder ảnh sai chính tả, viết hoa, có dấu cách gây lỗi build trên Linux/Cloudflare Pages.
+#### `FE-03` — Repo Hygiene, Asset Filename Normalization & CI Gates *[DONE — Post-Merge History Purge Pending]*
+- **Hiện trạng:** Hoàn tất dọn vệ sinh repository, chuẩn hóa toàn bộ tên asset đang sử dụng sang chữ thường `kebab-case` trên Git index, bật lại ESLint `no-unused-vars`, và thêm GitHub Actions CI + Dependabot. *(Còn bước thủ công `git filter-repo` + `git push --force` để dọn `.env`/`CHAMsetup.exe` khỏi các commit lịch sử cũ sau khi xác nhận push.)*
 - **Các bước xử lý:**
-  1. Thêm `.env` và `.env.*` vào `.gitignore`; tạo `.env.example` mẫu không chứa secret.
-  2. Gỡ `public/CHAMsetup.exe` khỏi Git (chuyển link tải sang GitHub Releases / Cloudflare R2); xóa `Pally_Complete/` và 4 trang không dùng (`BambooForest.jsx`, `MixedHardwood.jsx`, `SemiDeciduousForest.jsx`, `Wetland.jsx`).
-  3. **Chuẩn hóa tên file/folder ảnh sang 100% tiếng Anh chữ thường `kebab-case` (hoặc `snake_case`) không dấu cách, không sai chính tả:**
-     - `sponser_a_tree.png` -> `sponsor-a-tree.png`
-     - `our_green_misson.png` -> `our-green-mission.png`
-     - `sent_us_a_leaf.png` -> `send-us-a-leaf.png`
-     - `logo_xanh.png` -> `logo-green.png`
-     - `BackGround.png` -> `background.png`
-     - `logoLogin.png` -> `logo-login.png`
-     - `18cecbf4d4477dce0630f65cdaa8ebb9 2.png` -> tên ngữ nghĩa `kebab-case` (bỏ dấu cách)
-     - Thư mục `C.H.A.M/` -> `cham/`, `Sponsor/` -> `sponsor/` (cập nhật đủ mọi câu `import` liên quan).
-  4. Bật lại `no-unused-vars` trong `eslint.config.js`; thêm `.github/workflows/ci.yml` (`npm run lint && npm run build`) + `Gitleaks` + `Dependabot`.
-- **Tiêu chí hoàn thành:** Build Linux/CI pass 100%, 0 file `.exe` hay `.env` trong Git history mới, toàn bộ asset dùng tên chuẩn.
+  1. `[DONE]` Bổ sung `.env`, `.env.*`, `!.env.example` vào `.gitignore`; chạy `git rm --cached .env` (giữ file local); tạo `.env.example`.
+  2. `[DONE]` Gỡ `public/CHAMsetup.exe` khỏi Git, đổi nút tải ở `src/pages/OurGame.jsx` thành nút tĩnh `"Tải Game Ngay (Sắp ra mắt)"`; xóa `Pally_Complete/`, 4 trang `*Forest.jsx` không dùng, và 8 asset thừa (~5 MB gồm `logoLogin.png`, `18cecbf4d4477dce0630f65cdaa8ebb9 2.png`...); thêm `public/favicon.png` và sửa `index.html:5`.
+  3. `[DONE]` Chuẩn hóa toàn bộ asset/folder đang dùng sang chữ thường `kebab-case` trong Git index (`sponsor-a-tree.png`, `our-green-mission.png`, `send-us-a-leaf.png`, `logo-green.png`, `background.png`, `cham/`, `sponsor/`) và cập nhật đủ toàn bộ import.
+  4. `[DONE]` Bật `no-unused-vars` (`varsIgnorePattern: "^[A-Z_]"`, `argsIgnorePattern: "^_"`) + file-scoped override tạm `process: "readonly"` cho `src/utils/{api,authApi}.js` (chờ `FE-02`), sửa `motion as Motion` trong `HomePage.jsx`, dọn unused vars/imports; thêm `.github/workflows/ci.yml` (`lint`, `build`, `Gitleaks`, hygiene check) + `.github/dependabot.yml`.
+- **Tiêu chí hoàn thành:** `npm ci`, `npm run lint` (`0 errors`), `npm run build`, và kiểm tra case-sensitive `git ls-files` đều PASS; lịch sử cũ sẽ được dọn bằng `git filter-repo` theo runbook trong `docs/specs/fe-01-03-admin-guard-and-hygiene.md`.
 
 #### `FE-04` — Migrate Vercel -> Cloudflare Pages (`*.pages.dev`) & Retire Vercel
 - **Hiện trạng:** Đang deploy trên Vercel Hobby (cấm thương mại cho tính năng nạp xu Game, giới hạn 100GB, không hỗ trợ cùng-site `/api/*` proxy miễn phí với WAF/Turnstile).
@@ -71,6 +63,7 @@
 
 #### `FE-05` — Incremental TypeScript & OpenAPI Contract-First
 - **Hiện trạng:** Toàn bộ dùng JS thuần và tự định nghĩa payload tay nên dễ lệch khi `eco-api` đổi DTO.
+- **API Contract Sync Note (`BE-01` Ready):** `eco-api` (`.NET 10`) hiện phục vụ tài liệu OpenAPI 3.1.1 chính thức tại **`/openapi/v1.json`** (thay thế `/swagger/v1/swagger.json`, kèm `Bearer` security scheme và `[ProducesResponseType]` trên toàn bộ 7 controller đang hoạt động; giao diện Scalar tại `/scalar/v1`). Khi triển khai `FE-05`, cấu hình `openapi-typescript` đọc trực tiếp từ **`/openapi/v1.json`**.
 - **Các bước xử lý:**
   1. Thêm `tsconfig.json` (`allowJs: true` để chuyển dần từng file, `strict: true` cho mọi file `.ts/.tsx` mới) và script `typecheck`.
   2. Cài `openapi-typescript` + `openapi-fetch` sinh type tự động từ `/openapi/v1.json` của `eco-api` (`.NET 10`).
