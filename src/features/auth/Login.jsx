@@ -2,18 +2,29 @@ import React, { useState } from "react";
 import { FaFacebookF } from "react-icons/fa";
 import { FcGoogle } from "react-icons/fc";
 import { IoLeafOutline } from "react-icons/io5";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useGoogleLogin } from "@react-oauth/google";
 import { useAuth } from "../../contexts/AuthContext";
-import logo from "../../assets/homepage/logo_xanh.png";
+import logo from "../../assets/homepage/logo-green.png";
 
-export default function Login({ onClose, onSwitch }) {
+export default function Login({ onSwitch }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
   const { login, googleLogin } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+
+  const rawFrom = location.state?.from?.pathname;
+  const redirectTo =
+    typeof rawFrom === "string" &&
+    rawFrom.startsWith("/") &&
+    !rawFrom.startsWith("//") &&
+    !rawFrom.startsWith("/\\") &&
+    rawFrom !== "/login"
+      ? `${rawFrom}${location.state?.from?.search || ""}`
+      : "/";
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -30,7 +41,7 @@ export default function Login({ onClose, onSwitch }) {
 
     if (result.success) {
       alert("Đăng nhập thành công!");
-      navigate("/");
+      navigate(redirectTo, { replace: true });
     } else {
       setError(result.message);
     }
@@ -48,7 +59,7 @@ export default function Login({ onClose, onSwitch }) {
 
       if (result.success) {
         alert("Đăng nhập Google thành công!");
-        navigate("/");
+        navigate(redirectTo, { replace: true });
       } else {
         setError(result.message);
       }

@@ -3,11 +3,11 @@ import { useNavigate } from "react-router-dom";
 import Header from "../components/Header";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
-import heroImage from "../assets/C.H.A.M/our_project/hero.png";
-import projectImage1 from "../assets/C.H.A.M/our_project/1.png";
-import greenImpactImage from "../assets/C.H.A.M/our_project/green_impact.png";
-import gamifiedImage from "../assets/C.H.A.M/our_project/gamified.png";
-import joinImage from "../assets/C.H.A.M/our_project/join.png";
+import heroImage from "../assets/cham/our_project/hero.png";
+import projectImage1 from "../assets/cham/our_project/1.png";
+import greenImpactImage from "../assets/cham/our_project/green_impact.png";
+import gamifiedImage from "../assets/cham/our_project/gamified.png";
+import joinImage from "../assets/cham/our_project/join.png";
 
 export default function OurProject() {
   const navigate = useNavigate();

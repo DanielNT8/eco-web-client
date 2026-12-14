@@ -3,7 +3,7 @@ import Header from "../components/Header";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import SocialLinks from "../components/SocialLinks";
-import sponsorBg from "../assets/get_involved/Sponsor/img.png";
+import sponsorBg from "../assets/get_involved/sponsor/img.png";
 import api from "../utils/api";
 
 export default function Sponsor() {

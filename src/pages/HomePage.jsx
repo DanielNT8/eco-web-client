@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion as Motion, AnimatePresence } from "framer-motion";
 import { FaChevronDown } from "react-icons/fa";
 import Header from "../components/Header";
 import Navbar from "../components/Navbar";
@@ -10,22 +10,16 @@ import { useNavigate } from "react-router-dom";
 import { forests } from "../data/forests";
 import api from "../utils/api";
 import logo from "../assets/homepage/logo.png";
-import BackGround from "../assets/homepage/BackGround.png";
+import BackGround from "../assets/homepage/background.png";
 import hero from "../assets/homepage/hero.png";
 import aboutUs from "../assets/homepage/about_us.png";
 import shining from "../assets/homepage/shining.png";
-import sponsorTree from "../assets/homepage/connect_with_us/sponser_a_tree.png";
+import sponsorTree from "../assets/homepage/connect_with_us/sponsor-a-tree.png";
 import becomeSponsor from "../assets/homepage/connect_with_us/become_a_sponsor.png";
 import schoolEducation from "../assets/homepage/connect_with_us/for_school_education.png";
-import joinOur from "../assets/homepage/news/join_our.png";
-import realtimeClimate from "../assets/homepage/news/realtime_climate.png";
-import virtualTreesRealImpact from "../assets/homepage/news/virtual_trees_real_impact.png";
-import ourGreenMission from "../assets/homepage/news/our_green_misson.png";
-import sentUsALeaf from "../assets/homepage/sent_us_a_leaf.png";
-import useScreenType from "../hooks/useScreenType";
+import sentUsALeaf from "../assets/homepage/send-us-a-leaf.png";
 
 export default function HomePage() {
-  const { isMobile, isTablet, isDesktop } = useScreenType();
   const images = forests.map((f) => f.image);
   var navigate = useNavigate();
 
@@ -36,36 +30,7 @@ export default function HomePage() {
     route: f.route,
   }));
 
-  const newsData = [
-    {
-      image: joinOur,
-      title: "JOIN OUR GREEN JOURNEY",
-      description:
-        "Be part of the change and help us grow forests, build communities, and connect people with nature.",
-    },
-    {
-      image: realtimeClimate,
-      title: "REAL-TIME CLIMATE CONNECTION",
-      description:
-        "Stay connected to nature through our real-time monitoring and interactive features.",
-    },
-    {
-      image: virtualTreesRealImpact,
-      title: "VIRTUAL TREES, REAL IMPACT",
-      description:
-        "Experience the power of technology in environmental conservation through our innovative platform.",
-    },
-    {
-      image: ourGreenMission,
-      title: "OUR GREEN MISSION",
-      description:
-        "Learn about our mission to connect people with nature through technology and emotion.",
-    },
-  ];
-
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [openDropdown, setOpenDropdown] = useState(null);
-  const [hovered, setHovered] = useState(null);
   const [showForm, setShowForm] = useState(false);
   const [feedbackText, setFeedbackText] = useState("");
   const [feedbackData, setFeedbackData] = useState({
@@ -149,10 +114,6 @@ export default function HomePage() {
     }
   };
 
-  const [newsIndex, setNewsIndex] = useState(0);
-  const [hoveredMenu, setHoveredMenu] = useState(null);
-  const [openMenu, setOpenMenu] = useState(null);
-
   useEffect(() => {
     const interval = setInterval(() => {
       setCurrentIndex((prevIndex) => (prevIndex + 1) % slideContents.length);
@@ -160,14 +121,6 @@ export default function HomePage() {
 
     return () => clearInterval(interval);
   }, [slideContents.length]);
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setNewsIndex((prevIndex) => (prevIndex + 1) % newsData.length);
-    }, 4000);
-
-    return () => clearInterval(interval);
-  }, [newsData.length]);
 
   const handleImageClick = (index) => {
     setCurrentIndex(index);
@@ -212,18 +165,6 @@ export default function HomePage() {
 
   const handlePrev = () => {
     setCurrentIndex((prev) => (prev - 1 + images.length) % images.length);
-  };
-
-  const handleNewsClick = (index) => {
-    setNewsIndex(index);
-  };
-
-  const handleNewsNext = () => {
-    setNewsIndex((prev) => (prev + 1) % newsData.length);
-  };
-
-  const handleNewsPrev = () => {
-    setNewsIndex((prev) => (prev - 1 + newsData.length) % newsData.length);
   };
 
   const swipeConfidenceThreshold = 10000;
@@ -350,7 +291,7 @@ export default function HomePage() {
 
         <section className="relative h-[100vh] overflow-hidden">
           <AnimatePresence mode="wait">
-            <motion.img
+            <Motion.img
               key={currentIndex}
               src={images[currentIndex]}
               alt="Background"
@@ -362,18 +303,18 @@ export default function HomePage() {
             />
           </AnimatePresence>
 
-          <motion.div
+          <Motion.div
             className="absolute inset-0 bg-black/40 z-0 cursor-grab active:cursor-grabbing"
             drag="x"
             dragConstraints={{ left: 0, right: 0 }}
             dragElastic={1}
             onDragEnd={handleDragEnd}
             style={{ touchAction: "pan-y" }}
-          ></motion.div>
+          ></Motion.div>
 
           <div className="absolute left-4 md:left-[60px] top-1/2 -translate-y-1/2 lg:left-[6vw] lg:top-[52vh] lg:translate-y-0 2xl:left-[8vw] 2xl:top-[55vh] z-10 text-white w-[90%] lg:w-[30vw] xl:w-[28vw] 2xl:w-[34vw] pointer-events-none">
             <AnimatePresence mode="wait">
-              <motion.div
+              <Motion.div
                 key={currentIndex}
                 initial={{ opacity: 0, y: 50 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -404,12 +345,12 @@ export default function HomePage() {
                 >
                   {slideContents[currentIndex].buttonText}
                 </button>
-              </motion.div>
+              </Motion.div>
             </AnimatePresence>
           </div>
 
           <div className="hidden lg:block absolute right-2 lg:right-[2vw] 2xl:right-[2vw] bottom-30 lg:bottom-[12.5vh] 2xl:bottom-[13vh] overflow-visible w-[730px] lg:w-[45vw] 2xl:w-[45vw] z-20">
-            <motion.div
+            <Motion.div
               className="flex gap-6 lg:gap-[1.5vw] 2xl:gap-[1.6vw]"
               key={currentIndex}
               initial={{ opacity: 0, x: 50 }}
@@ -421,7 +362,7 @@ export default function HomePage() {
               }}
             >
               {getCircularImages().map((item, i) => (
-                <motion.img
+                <Motion.img
                   key={`${item.originalIndex}-${i}`}
                   src={item.image}
                   loading="lazy"
@@ -439,12 +380,12 @@ export default function HomePage() {
                   whileTap={{ scale: 0.95 }}
                 />
               ))}
-            </motion.div>
+            </Motion.div>
           </div>
 
           <div className="absolute bottom-8 lg:bottom-9 2xl:bottom-10 left-1/2 transform -translate-x-1/2 flex gap-3 lg:gap-3.5 2xl:gap-4 z-20">
             {images.map((_, i) => (
-              <motion.div
+              <Motion.div
                 key={i}
                 className={`w-2 h-2 rounded-full cursor-pointer ${
                   i === currentIndex ? "bg-white" : "bg-white/40"

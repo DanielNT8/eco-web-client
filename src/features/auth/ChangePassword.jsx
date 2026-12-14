@@ -3,9 +3,9 @@ import { FaFacebookF } from "react-icons/fa";
 import { FcGoogle } from "react-icons/fc";
 import { IoLeafOutline } from "react-icons/io5";
 import { useAuth } from "../../contexts/AuthContext";
-import logo from '../../assets/homepage/logo_xanh.png';
+import logo from '../../assets/homepage/logo-green.png';
 
-export default function ChangePassword({ onClose, onSwitch }) {
+export default function ChangePassword({ onSwitch }) {
   const [formData, setFormData] = useState({
     otp: "",
     password: "",

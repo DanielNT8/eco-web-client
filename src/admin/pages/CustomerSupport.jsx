@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import AdminLayout from '../components/AdminLayout';
 import Pagination from '../components/Pagination';
-import { FaSearch, FaFilter, FaUser, FaPhone, FaEnvelope, FaThumbtack, FaChevronDown } from 'react-icons/fa';
+import { FaSearch, FaUser, FaPhone, FaEnvelope, FaThumbtack } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
 import api from '../../utils/api';
 
@@ -11,9 +11,6 @@ export default function CustomerSupport() {
   const [pageSize] = useState(5);
   const [totalPages, setTotalPages] = useState(1);
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedItems, setSelectedItems] = useState([]);
-  const [showStatusFilter, setShowStatusFilter] = useState(false);
-  const [selectedStatus, setSelectedStatus] = useState('All');
   const [csrItems, setCsrItems] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -45,53 +42,6 @@ export default function CustomerSupport() {
   useEffect(() => {
     fetchContacts();
   }, [currentPage, searchTerm]);
-
-  const handleSelectItem = (itemId) => {
-    setSelectedItems(prev => 
-      prev.includes(itemId) 
-        ? prev.filter(id => id !== itemId)
-        : [...prev, itemId]
-    );
-  };
-
-  const handleSelectAll = () => {
-    if (selectedItems.length === csrItems.length) {
-      setSelectedItems([]);
-    } else {
-      setSelectedItems(csrItems.map(item => item.contactId));
-    }
-  };
-
-  const handleStatusChange = async (id, newStatus) => {
-    try {
-      await api.put(`/api/contacts/${id}/status?status=${newStatus}`);
-      setCsrItems(prevItems => 
-        prevItems.map(item => 
-          item.contactId === id 
-            ? { ...item, status: newStatus }
-            : item
-        )
-      );
-    } catch (err) {
-      console.error('Error updating status:', err);
-      setError('Failed to update status');
-    }
-  };
-
-  const getStatusTextColor = (status) => {
-    switch (status) {
-      case 'Done':
-        return 'text-green-600';
-      case 'Pending':
-        return 'text-yellow-600';
-      case 'Cancel':
-        return 'text-red-600';
-      default:
-        return 'text-gray-600';
-    }
-  };
-
-  
 
   // Server-side paging/filtering handled by API
   const displayedItems = csrItems;

@@ -62,7 +62,6 @@ export default function Community() {
   const { isAuthenticated, user } = useAuth();
   const [events, setEvents] = useState([]);
   const [eventsLoading, setEventsLoading] = useState(true);
-  const [testimonials, setTestimonials] = useState([]);
   const [loading, setLoading] = useState(false);
   const [postsLoading, setPostsLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -70,14 +69,12 @@ export default function Community() {
   const [trendingHashtags, setTrendingHashtags] = useState([]);
   const [selectedHashtag, setSelectedHashtag] = useState(null);
   const [newPost, setNewPost] = useState("");
-  const [showCreatePost, setShowCreatePost] = useState(false);
   const [showCreatePostModal, setShowCreatePostModal] = useState(false);
   const [postContent, setPostContent] = useState("");
   const [postTitle, setPostTitle] = useState("");
   const [postHashtags, setPostHashtags] = useState([]);
   const [hashtagInput, setHashtagInput] = useState("");
   const [pageIndex, setPageIndex] = useState(1);
-  const [hasMorePosts, setHasMorePosts] = useState(true);
   const fileInputRef = useRef(null);
   const [selectedImages, setSelectedImages] = useState([]);
   const [hashtagSuggestions, setHashtagSuggestions] = useState([]);
@@ -116,91 +113,6 @@ export default function Community() {
     },
   ];
 
-  const sampleTestimonials = [
-    {
-      id: 1,
-      name: "Nguyễn Văn A",
-      role: "Sinh viên",
-      content:
-        "Tham gia cộng đồng E.C.O đã thay đổi cách nhìn của tôi về môi trường. Tôi cảm thấy mình đang góp phần tích cực cho tương lai.",
-      avatar:
-        "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100",
-    },
-    {
-      id: 2,
-      name: "Trần Thị B",
-      role: "Giáo viên",
-      content:
-        "Các hoạt động của E.C.O rất ý nghĩa và thiết thực. Học sinh của tôi rất hào hứng khi tham gia các chương trình.",
-      avatar:
-        "https://images.unsplash.com/photo-1494790108755-2616b612b786?w=100",
-    },
-    {
-      id: 3,
-      name: "Lê Văn C",
-      role: "Doanh nhân",
-      content:
-        "E.C.O giúp tôi kết nối với những người có cùng chí hướng bảo vệ môi trường. Đây là một cộng đồng tuyệt vời.",
-      avatar:
-        "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100",
-    },
-  ];
-
-  const samplePosts = [
-    {
-      id: 1,
-      title:
-        "Kinh nghiệm trồng cây tại Rừng Cúc Phương - Chia sẻ từ thành viên",
-      content:
-        "Hôm nay tôi muốn chia sẻ kinh nghiệm trồng cây tại Rừng Cúc Phương. Đây là lần đầu tiên tôi tham gia hoạt động này và cảm thấy rất ý nghĩa...",
-      author: "Nguyễn Văn A",
-      avatar:
-        "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100",
-      timeAgo: "2 ngày trước",
-      tags: ["trồng cây", "kinh nghiệm", "cúc phương"],
-      views: 1250,
-      likes: 89,
-      comments: 23,
-      isLiked: false,
-      thumbnail:
-        "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=300",
-    },
-    {
-      id: 2,
-      title: "Cách bảo vệ môi trường từ những hành động nhỏ hàng ngày",
-      content:
-        "Bảo vệ môi trường không cần những hành động lớn lao. Chỉ cần những thay đổi nhỏ trong cuộc sống hàng ngày...",
-      author: "Trần Thị B",
-      avatar:
-        "https://images.unsplash.com/photo-1494790108755-2616b612b786?w=100",
-      timeAgo: "1 tuần trước",
-      tags: ["bảo vệ môi trường", "hành động", "cuộc sống"],
-      views: 2100,
-      likes: 156,
-      comments: 45,
-      isLiked: true,
-      thumbnail:
-        "https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?w=300",
-    },
-    {
-      id: 3,
-      title: "Tham gia Clean Up Day tại Đà Nẵng - Trải nghiệm tuyệt vời",
-      content:
-        "Cuối tuần vừa rồi tôi đã tham gia Clean Up Day tại bãi biển Đà Nẵng. Đây là một trải nghiệm rất ý nghĩa và bổ ích...",
-      author: "Lê Văn C",
-      avatar:
-        "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100",
-      timeAgo: "3 ngày trước",
-      tags: ["clean up", "đà nẵng", "trải nghiệm"],
-      views: 890,
-      likes: 67,
-      comments: 18,
-      isLiked: false,
-      thumbnail:
-        "https://images.unsplash.com/photo-1558618047-3c8c76ca7d13?w=300",
-    },
-  ];
-
   // Load posts from API
   const loadPosts = async (tag = null, reset = false) => {
     try {
@@ -228,7 +140,6 @@ export default function Community() {
         setPosts((prev) => [...prev, ...(result.items || [])]);
       }
 
-      setHasMorePosts((result.items || []).length === 10);
       setError(null);
     } catch (err) {
       console.error("Error loading posts:", err);
@@ -279,7 +190,6 @@ export default function Community() {
   };
 
   useEffect(() => {
-    setTestimonials(sampleTestimonials);
     loadEvents();
     loadPosts(selectedHashtag, true);
     loadTrendingHashtags();
@@ -396,10 +306,6 @@ export default function Community() {
         setLoading(false);
       }
     }
-  };
-
-  const openCreatePostModal = () => {
-    setShowCreatePostModal(true);
   };
 
   const closeCreatePostModal = () => {

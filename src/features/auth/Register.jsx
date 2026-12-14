@@ -12,9 +12,9 @@ import {
   validateConfirmPassword,
   getPasswordStrength,
 } from "../../utils/validation";
-import logo from "../../assets/homepage/logo_xanh.png";
+import logo from "../../assets/homepage/logo-green.png";
 
-export default function Register({ onClose, onSwitch }) {
+export default function Register({ onSwitch }) {
   const [formData, setFormData] = useState({
     username: "",
     email: "",

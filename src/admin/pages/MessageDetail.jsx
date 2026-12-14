@@ -10,8 +10,6 @@ export default function MessageDetail() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [data, setData] = useState(null);
-  const [reply, setReply] = useState('');
-  const [sending, setSending] = useState(false);
 
   const fetchDetail = async () => {
     setLoading(true);

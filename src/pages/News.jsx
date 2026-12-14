@@ -4,11 +4,6 @@ import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import img1 from "../assets/news/1.png";
 import img2 from "../assets/news/2.png";
-import newAppImage from "../assets/news/new_app.png";
-import plantingTreeImage from "../assets/news/planting_tree.png";
-import act1Image from "../assets/news/act1.png";
-import act2Image from "../assets/news/act2.png";
-import missionImage from "../assets/news/mission.png";
 
 export default function News() {
   return (

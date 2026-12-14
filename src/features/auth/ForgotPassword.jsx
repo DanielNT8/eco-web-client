@@ -1,9 +1,9 @@
 import React, { useState } from "react";
 import { IoLeafOutline } from "react-icons/io5";
 import { useAuth } from "../../contexts/AuthContext";
-import logo from "../../assets/homepage/logo_xanh.png";
+import logo from "../../assets/homepage/logo-green.png";
 
-export default function ForgotPassword({ onClose, onSwitch }) {
+export default function ForgotPassword({ onSwitch }) {
   const [email, setEmail] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");

@@ -142,7 +142,8 @@ export default function AdminDashboard() {
   };
 
   // Component hiển thị Metric Card
-  const MetricCard = ({ title, value, previousValue, growthPercent, icon: Icon, formatValue = (v) => v }) => {
+  const MetricCard = ({ title, value, growthPercent, icon, formatValue = (v) => v }) => {
+    const IconComponent = icon;
     const isPositive = growthPercent >= 0;
     
     return (
@@ -166,7 +167,7 @@ export default function AdminDashboard() {
             </div>
           </div>
           <div className="ml-4">
-            <Icon className="w-12 h-12 text-gray-400" />
+            <IconComponent className="w-12 h-12 text-gray-400" />
           </div>
         </div>
       </div>

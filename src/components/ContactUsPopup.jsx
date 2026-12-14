@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { FaHeart } from "react-icons/fa";
 import api from "../utils/api";
 
-export default function ContactUsPopup({ isOpen, onClose, onSubmit }) {
+export default function ContactUsPopup({ isOpen, onClose }) {
   const [formData, setFormData] = useState({
     name: "",
     contact: "",

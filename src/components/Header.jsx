@@ -1,11 +1,10 @@
 import React, { useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { FaUser, FaBell } from "react-icons/fa";
 import ContactUsPopup from "./ContactUsPopup";
 import SocialLinks from "./SocialLinks";
 
 export default function Header() {
-  const location = useLocation();
   const navigate = useNavigate();
   const [isContactOpen, setIsContactOpen] = useState(false);
 

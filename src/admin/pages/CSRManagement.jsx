@@ -11,7 +11,6 @@ export default function CSRManagement() {
   const [pageSize] = useState(5);
   const [totalPages, setTotalPages] = useState(1);
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedItems, setSelectedItems] = useState([]);
   const [showStatusFilter, setShowStatusFilter] = useState(false);
   const [selectedStatus, setSelectedStatus] = useState('All');
   const [csrItems, setCsrItems] = useState([]);
@@ -47,22 +46,6 @@ export default function CSRManagement() {
   useEffect(() => {
     fetchContacts();
   }, [currentPage, selectedStatus, searchTerm]);
-
-  const handleSelectItem = (itemId) => {
-    setSelectedItems(prev => 
-      prev.includes(itemId) 
-        ? prev.filter(id => id !== itemId)
-        : [...prev, itemId]
-    );
-  };
-
-  const handleSelectAll = () => {
-    if (selectedItems.length === csrItems.length) {
-      setSelectedItems([]);
-    } else {
-      setSelectedItems(csrItems.map(item => item.contactId));
-    }
-  };
 
   const handleStatusChange = async (id, newStatus) => {
     try {

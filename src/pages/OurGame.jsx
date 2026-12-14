@@ -3,9 +3,9 @@ import Header from "../components/Header";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import SocialLinks from "../components/SocialLinks";
-import heroImage from "../assets/C.H.A.M/our_game/hero.png";
-import gameBackground from "../assets/C.H.A.M/our_game/bg.png";
-import gameInterface from "../assets/C.H.A.M/our_game/game.png";
+import heroImage from "../assets/cham/our_game/hero.png";
+import gameBackground from "../assets/cham/our_game/bg.png";
+import gameInterface from "../assets/cham/our_game/game.png";
 
 export default function OurGame() {
   return (
@@ -53,13 +53,13 @@ export default function OurGame() {
                   <div
                     className="flex justify-center items-center min-[2200px]:mt-20"
                   >
-                    <a
-                      href="/CHAMsetup.exe"
-                      download="CHAMsetup.exe"
-                      className="text-white text-xl md:text-2xl 2xl:text-3xl font-bold px-8 py-2 md:px-11 md:py-1.5 2xl:py-2.5 2xl:px-14 rounded-[15px] 2xl:rounded-[20px] bg-[#CB1622] border-white border-2 md:border-3 transition-all duration-300 hover:bg-[#a9121c] hover:shadow-xl transform hover:scale-105 min-[2880px]:text-[2rem] min-[2880px]:px-8 min-[2880px]:py-4"
+                    <button
+                      type="button"
+                      disabled
+                      className="text-white text-xl md:text-2xl 2xl:text-3xl font-bold px-8 py-2 md:px-11 md:py-1.5 2xl:py-2.5 2xl:px-14 rounded-[15px] 2xl:rounded-[20px] bg-[#CB1622] border-white border-2 md:border-3 opacity-75 cursor-not-allowed min-[2880px]:text-[2rem] min-[2880px]:px-8 min-[2880px]:py-4"
                     >
-                      Tải Game Ngay
-                    </a>
+                      Tải Game Ngay (Sắp ra mắt)
+                    </button>
                   </div>
                 </div>
               </div>

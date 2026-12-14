@@ -2,9 +2,9 @@ import React, { useState, useEffect } from "react";
 import { IoLeafOutline, IoMailOutline } from "react-icons/io5";
 import { useAuth } from "../../contexts/AuthContext";
 import { validateEmail, validateVerificationCode } from "../../utils/validation";
-import logo from '../../assets/homepage/logo_xanh.png';
+import logo from '../../assets/homepage/logo-green.png';
 
-export default function VerifyEmail({ onClose, onSwitch }) {
+export default function VerifyEmail({ onSwitch }) {
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [isLoading, setIsLoading] = useState(false);

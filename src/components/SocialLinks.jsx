@@ -12,7 +12,6 @@ export default function SocialLinks({
   className = "", 
   iconSize = "w-4 h-4", 
   iconColor = "text-white",
-  hoverColor = "hover:text-[#D68C45]",
   showLabels = false,
   customWrapper = null
 }) {

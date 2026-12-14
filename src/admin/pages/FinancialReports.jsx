@@ -6,7 +6,6 @@ import logo from '../../assets/homepage/logo.png';
 import api from '../../utils/api';
 
 export default function FinancialReports() {
-  const [selectedCategory, setSelectedCategory] = useState('Member Sponsor');
   const [currentPage, setCurrentPage] = useState(1);
   const [transactions, setTransactions] = useState([]);
   const [loading, setLoading] = useState(false);

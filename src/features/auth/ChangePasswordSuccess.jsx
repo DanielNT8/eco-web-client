@@ -2,9 +2,9 @@ import React from "react";
 import { FaFacebookF } from "react-icons/fa";
 import { FcGoogle } from "react-icons/fc";
 import { IoLeafOutline } from "react-icons/io5";
-import logo from "../../assets/homepage/logo_xanh.png";
+import logo from "../../assets/homepage/logo-green.png";
 
-export default function ChangePasswordSuccess({ onClose, onSwitch }) {
+export default function ChangePasswordSuccess({ onSwitch }) {
   return (
     <div className="min-h-screen bg-gray-100 flex items-center justify-center overflow-hidden px-[20%] pt-[1%]">
       <div className="relative bg-white rounded-[50px] shadow-[0_4px_20px_rgba(0,0,0,0.1)] w-full mx-auto overflow-hidden border border-gray-100 py-30">

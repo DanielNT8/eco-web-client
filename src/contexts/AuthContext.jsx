@@ -120,7 +120,7 @@ export const AuthProvider = ({ children }) => {
     try {
       // Sử dụng forgot-password endpoint để resend code
       // (Backend logic tương tự: tạo code mới và gửi email)
-      const response = await authApi.post('/api/auth/forgot-password', {
+      await authApi.post('/api/auth/forgot-password', {
         email
       });
       return { success: true, message: "Mã xác thực mới đã được gửi đến email của bạn" };

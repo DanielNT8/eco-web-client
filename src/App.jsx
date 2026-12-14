@@ -1,5 +1,6 @@
 import React, { Suspense, lazy } from "react";
 import { Routes, Route } from "react-router-dom";
+import AdminRoute from "./app/routes/AdminRoute";
 
 const HomePage = lazy(() => import("./pages/HomePage"));
 const AboutUs = lazy(() => import("./pages/AboutUs"));
@@ -61,13 +62,15 @@ function App() {
       <Route path="/change-password-success" element={<AuthWrapper />} />
       
       {/* Admin Routes */}
-      <Route path="/admin" element={<AdminDashboard />} />
-      <Route path="/admin/users" element={<UserManagement />} />
-      <Route path="/admin/csr" element={<CSRManagement />} />
-      <Route path="/admin/financial" element={<FinancialReports />} />
-      <Route path="/admin/support" element={<CustomerSupport />} />
-      <Route path="/admin/message/:type/:id" element={<MessageDetail />} />
-      <Route path="/admin/logs" element={<Logs />} />
+      <Route element={<AdminRoute />}>
+        <Route path="/admin" element={<AdminDashboard />} />
+        <Route path="/admin/users" element={<UserManagement />} />
+        <Route path="/admin/csr" element={<CSRManagement />} />
+        <Route path="/admin/financial" element={<FinancialReports />} />
+        <Route path="/admin/support" element={<CustomerSupport />} />
+        <Route path="/admin/message/:type/:id" element={<MessageDetail />} />
+        <Route path="/admin/logs" element={<Logs />} />
+      </Route>
     </Routes>
     </Suspense>
   );
