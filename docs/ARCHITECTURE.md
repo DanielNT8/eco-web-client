@@ -7,8 +7,9 @@
 - **Stack:** React `19.1`, Vite `6.3`, Tailwind CSS `v4`, React Router `v7`, Axios, `@react-oauth/google`, Chart.js, Framer Motion, Lucide/React Icons.
 - **What Already Works Well:**
   - `src/App.jsx` uses `React.lazy` + `Suspense` for page-level code splitting, and wraps all 7 `/admin/*` routes inside `<AdminRoute>` (`src/app/routes/AdminRoute.jsx`) + Vietnamese `403` `<ForbiddenPage>` (`FE-01` **[DONE]**), with Open-Redirect-safe post-login return in `src/features/auth/Login.jsx`.
-  - Repo hygiene, lowercase `kebab-case` asset paths, `/favicon.png`, ESLint `no-unused-vars`, and GitHub Actions CI (`Gitleaks` + hygiene + lint + build) + Dependabot are active (`FE-03` **[DONE]**; post-merge `git filter-repo` cleanup of legacy `.env`/`CHAMsetup.exe` commits pending).
-- **Remaining Critical Gaps:** `api.js` lacks 401 token-refresh logic; both `api.js` and `authApi.js` use legacy `process.env.NODE_ENV` + hardcoded URLs (temporarily exempted in `eslint.config.js` until `FE-02`); tokens remain exposed in `localStorage` (`FE-02`); still deployed on Vercel prior to Cloudflare Pages migration (`FE-04`).
+  - Repo hygiene, lowercase `kebab-case` asset paths, `/favicon.png`, ESLint `no-unused-vars`, GitHub Actions CI (`Gitleaks` + hygiene + `lint` + `test` + `build`) + Dependabot, and `git filter-repo` history cleanup are complete (`FE-03` **[DONE]**).
+  - Zod `VITE_*` env validation (`src/shared/config/env.js`), Auth-Mode Adapter (`tokenStore.js`: `legacy-bearer` / `cookie-proxy`), unified Single-Flight 401 Refresh Lock (`httpClient.js` for `api.js` + `authApi.js`), hardened `AuthContext.jsx` + `authEndpoints.js`, RFC 7807 `apiError.js` (22 `BE-02` `ErrorCodes`), and `Vitest` unit tests (`25/25`) are active (`FE-02` **[DONE]**).
+- **Remaining Critical Gaps:** Currently operating in `legacy-bearer` mode against frozen `EcoIdentity` and still hosted on Vercel prior to Cloudflare Pages `/api/*` proxy cutover (`FE-04`), `Modules.Identity` `HttpOnly` cookie switch (`BE-07`), and `openapi-typescript` migration (`FE-05`).
 
 ## 2. Target Architecture (To-Be): Feature-Based SPA on Cloudflare Pages
 ```text
