@@ -9,6 +9,7 @@ import ConnectCard from "../components/ConnectCard";
 import { useNavigate } from "react-router-dom";
 import { forests } from "../data/forests";
 import api from "../utils/api";
+import { getApiErrorMessage } from "../shared/lib/apiError";
 import logo from "../assets/homepage/logo.png";
 import BackGround from "../assets/homepage/background.png";
 import hero from "../assets/homepage/hero.png";
@@ -105,9 +106,10 @@ export default function HomePage() {
       setShowForm(false);
     } catch (error) {
       console.error("Feedback submission error:", error);
-      const errorMessage =
-        error.response?.data?.message ||
-        "Gửi góp ý thất bại. Vui lòng thử lại.";
+      const errorMessage = getApiErrorMessage(
+        error,
+        "Gửi góp ý thất bại. Vui lòng thử lại."
+      );
       alert(errorMessage);
     } finally {
       setIsLoading(false);

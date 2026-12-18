@@ -36,6 +36,7 @@ import {
 } from "../utils/communityApi";
 import { getEvents, joinEvent } from "../utils/eventApi";
 import { useAuth } from "../contexts/AuthContext";
+import { getApiErrorMessage } from "../shared/lib/apiError";
 import hero from "../assets/get_involved/community/hero.png";
 import logo from "../assets/homepage/logo.png";
 
@@ -301,7 +302,12 @@ export default function Community() {
         setError(null);
       } catch (err) {
         console.error("Error creating post:", err);
-        setError("Không thể tạo bài viết. Vui lòng thử lại sau.");
+        setError(
+          getApiErrorMessage(
+            err,
+            "Không thể tạo bài viết. Vui lòng thử lại sau."
+          )
+        );
       } finally {
         setLoading(false);
       }
@@ -398,9 +404,10 @@ export default function Community() {
       setError(null);
     } catch (err) {
       console.error("Error joining event:", err);
-      const errorMessage =
-        err.response?.data?.message ||
-        "Không thể đăng ký tham gia sự kiện. Vui lòng thử lại sau.";
+      const errorMessage = getApiErrorMessage(
+        err,
+        "Không thể đăng ký tham gia sự kiện. Vui lòng thử lại sau."
+      );
       setError(errorMessage);
     }
   };

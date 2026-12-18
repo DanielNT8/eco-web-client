@@ -5,6 +5,7 @@ import Footer from "../components/Footer";
 import SocialLinks from "../components/SocialLinks";
 import sponsorBg from "../assets/get_involved/sponsor/img.png";
 import api from "../utils/api";
+import { getApiErrorMessage } from "../shared/lib/apiError";
 
 export default function Sponsor() {
   // --- STATE TỪ CODE MỚI ---
@@ -107,10 +108,10 @@ export default function Sponsor() {
       }
     } catch (err) {
       console.error(err);
-      const errorMessage =
-        err.response?.data?.message ||
-        err.message ||
-        "Tạo liên kết thanh toán thất bại. Vui lòng thử lại.";
+      const errorMessage = getApiErrorMessage(
+        err,
+        "Tạo liên kết thanh toán thất bại. Vui lòng thử lại."
+      );
       alert(errorMessage);
     } finally {
       setIsLoading(false);

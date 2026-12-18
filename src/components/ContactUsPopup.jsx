@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { FaHeart } from "react-icons/fa";
 import api from "../utils/api";
+import { getApiErrorMessage } from "../shared/lib/apiError";
 
 export default function ContactUsPopup({ isOpen, onClose }) {
   const [formData, setFormData] = useState({
@@ -57,7 +58,10 @@ export default function ContactUsPopup({ isOpen, onClose }) {
       
     } catch (error) {
       console.error("Contact submission error:", error);
-      const errorMessage = error.response?.data?.message || "Gửi liên hệ thất bại. Vui lòng thử lại.";
+      const errorMessage = getApiErrorMessage(
+        error,
+        "Gửi liên hệ thất bại. Vui lòng thử lại."
+      );
       alert(errorMessage);
     } finally {
       setIsLoading(false);

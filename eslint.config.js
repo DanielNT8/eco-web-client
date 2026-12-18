@@ -36,13 +36,4 @@ export default [
       ],
     },
   },
-  {
-    // Temporary until FE-02 replaces legacy process.env.NODE_ENV checks
-    files: ["src/utils/api.js", "src/utils/authApi.js"],
-    languageOptions: {
-      globals: {
-        process: "readonly",
-      },
-    },
-  },
 ];
