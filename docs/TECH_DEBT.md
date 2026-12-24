@@ -10,10 +10,10 @@
 | **FE-01** | 1 | P0 | **[DONE]** Protect `/admin/*` with `<AdminRoute>` | Completed: `<AdminRoute>`, 403 `ForbiddenPage`, safe Login return redirect |
 | **FE-02** | 1 | P0 | **[DONE]** Fix Env Config, Single-Flight 401 Lock, `AuthContext` & `ProblemDetails` Sync | Completed: Zod `env.js`, Auth-Mode Adapter, shared 401 lock, 22 `ErrorCodes`, Vitest (`25/25`) |
 | **FE-03** | 1 | P0 | **[DONE]** Repo Hygiene, Asset Renaming & CI Gates | Completed: `.env`/`.exe` purged from Git history (`git filter-repo`), assets normalized, ESLint + CI |
-| **FE-04** | 1 | P1 | Migrate Vercel -> Cloudflare Pages (`*.pages.dev`) & Retire Vercel | Pages Functions `/api/*` cookie proxy, Turnstile, `_headers`, delete Vercel |
+| **FE-04** | 1 | P1 | **[DONE - Code Ready]** Migrate Vercel -> Cloudflare Pages (`*.pages.dev`) & Retire Vercel | Completed in code: `_redirects`, `_headers`/CSP, dual-upstream `/api/*` proxy + Edge Turnstile, 6 forms + `Idempotency-Key` + 28 `ErrorCodes`, Vitest (`47/47`); pending live `*.pages.dev` cutover & Vercel deletion |
 | **FE-05** | 2 | P1 | Incremental TypeScript + `openapi-typescript` / `openapi-fetch` | Consume `eco-api` `/openapi/v1.json` (ready from `BE-01`); localize English `errorCode`s |
 | **FE-06** | 2 | P1 | Feature-Based Migration, `*Page.tsx` Naming & Hardening | Move `src/utils/*`, TanStack Query, RHF/Zod, Direct Signed Upload |
-| **FE-07** | 3 | P2 | Automated Test Pyramid (Vitest + RTL + MSW + Playwright) | 0% test coverage today |
+| **FE-07** | 3 | P2 | Automated Test Pyramid (Vitest + RTL + MSW + Playwright) | 47 Vitest unit tests active; RTL + MSW + Playwright E2E pending |
 | **FE-08** | 3 | P2 | Game *Chạm* Profile/Top-Up & AI Assistant UI | Unified game stats, RAG SSE chat, Admin Copilot |
 
 ---
@@ -47,15 +47,15 @@
   4. `[DONE]` Bật `no-unused-vars` (`varsIgnorePattern: "^[A-Z_]"`, `argsIgnorePattern: "^_"`), sửa `motion as Motion` trong `HomePage.jsx`, dọn unused vars/imports; thêm `.github/workflows/ci.yml` + `.github/dependabot.yml`; dọn sạch lịch sử Git cũ qua `git filter-repo` sau backup bundle.
 - **Tiêu chí hoàn thành:** `npm ci`, `npm run lint`, `npm run build`, case-sensitive `git ls-files`, và `git log --all -- .env public/CHAMsetup.exe` (0 kết quả) đều PASS.
 
-#### `FE-04` — Migrate Vercel -> Cloudflare Pages (`*.pages.dev`) & Retire Vercel
-- **Hiện trạng:** Đang deploy trên Vercel Hobby (cấm thương mại cho tính năng nạp xu Game, giới hạn 100GB, không hỗ trợ cùng-site `/api/*` proxy miễn phí với WAF/Turnstile).
+#### `FE-04` — Migrate Vercel -> Cloudflare Pages (`*.pages.dev`) & Retire Vercel *[DONE - Code Ready; Live Cutover Pending]*
+- **Hiện trạng:** Hoàn tất toàn bộ mã nguồn sẵn sàng cutover sang Cloudflare Pages: đã thêm `public/_redirects`, `public/_headers` (CSP không có `'unsafe-inline'` trong `script-src`, HSTS, `DENY`, `nosniff`, `/assets/*` immutable cache), `functions/api/[[path]].ts` (proxy 2 upstream `API_UPSTREAM_URL` + `AUTH_UPSTREAM_URL`, chuẩn hóa lowercase + gộp `//`, chống traversal/SSRF, Edge Turnstile `siteverify` fail-closed cho 6 route POST công khai trừ `/api/donations/webhook`, strip `X-Turnstile-Token` & hop-by-hop headers, giữ nhiều `Set-Cookie` bỏ `Domain=`, SSE `no-transform`), `<TurnstileWidget />` trên cả 6 form công khai (`Login`, `Register`, `ForgotPassword`, `Sponsor` kèm `Idempotency-Key` tự reset khi `409`/invalid, `ContactUsPopup`, feedback `HomePage`), đồng bộ 28 canonical `ErrorCodes` với `eco-api` (`BE-03`), và gắn hook tùy chọn lazy `@sentry/react` + Cloudflare Web Analytics. **Giữ nguyên `vercel.json`** để rollback an toàn cho tới khi owner kiểm chứng `*.pages.dev` live và xóa project Vercel.
 - **Các bước xử lý:**
-  1. Tạo `public/_redirects` (`/* /index.html 200` loại trừ `/api/*`) để chống lỗi 404 khi F5 trên route con.
-  2. Tạo `public/_headers` cấu hình `Content-Security-Policy`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`.
-  3. Tạo `functions/api/[[path]].ts` (Cloudflare Pages Functions) forward `/api/*` sang URL Cloud Run của `eco-api`, truyền nguyên `Cookie`/`Set-Cookie` và pipe SSE stream với `Cache-Control: no-cache, no-transform`.
-  4. Tích hợp **Cloudflare Turnstile** vào các form Login/Register/ForgotPassword/Donation/Contact, bật **Cloudflare Web Analytics** và **Sentry Free**.
-  5. Kiểm chứng toàn bộ luồng auth cookie, upload, PayOS và SSE chạy ổn định trên `*.pages.dev`, sau đó **xóa project trên Vercel**.
-- **Tiêu chí hoàn thành:** `*.pages.dev` chạy production ổn định với Turnstile + Cookie proxy + Security headers; project Vercel đã được xóa.
+  1. `[DONE]` Tạo `public/_redirects` (`/* /index.html 200`, Cloudflare Pages tự ưu tiên `functions/api/*` trước rule tĩnh) để chống lỗi 404 khi F5 trên route con.
+  2. `[DONE]` Tạo `public/_headers` cấu hình `Content-Security-Policy`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, `HSTS`, và immutable cache cho `/assets/*`.
+  3. `[DONE]` Tạo `functions/api/[[path]].ts` (Cloudflare Pages Functions) forward `/api/*` sang `API_UPSTREAM_URL` và `/api/auth*` sang `AUTH_UPSTREAM_URL` (đến hết `BE-07`), xác thực Turnstile `siteverify`, truyền nguyên `Cookie`/`Set-Cookie` (bỏ `Domain=`) và pipe SSE stream với `Cache-Control: no-cache, no-transform`.
+  4. `[DONE]` Tích hợp **Cloudflare Turnstile** vào 6 form công khai (`Login`, `Register`, `ForgotPassword`, `Sponsor` + `Idempotency-Key`, `ContactUsPopup`, `HomePage` feedback), đồng bộ 28 `ErrorCodes`, và thêm hook tùy chọn **Cloudflare Web Analytics** + **Sentry Free** (`@sentry/react` dynamic import) kèm `47/47` Vitest tests.
+  5. `[PENDING OWNER CUTOVER]` Triển khai và kiểm chứng toàn bộ luồng auth, upload, Turnstile, PayOS và SSE chạy ổn định trên `*.pages.dev`, sau đó **xóa project trên Vercel** và gỡ `vercel.json`.
+- **Tiêu chí hoàn thành:** `npm ci`, `npm run lint` (`0` lỗi), `npm test` (`47/47` PASS), `npm run build`, `pr-reviewer` PASS và test local đã PASS; còn chờ bước cutover live `*.pages.dev` & xóa Vercel.
 
 ---
 
@@ -67,7 +67,7 @@
 - **Các bước xử lý:**
   1. Thêm `tsconfig.json` (`allowJs: true` để chuyển dần từng file, `strict: true` cho mọi file `.ts/.tsx` mới) và script `typecheck`.
   2. Cài `openapi-typescript` + `openapi-fetch` sinh type tự động từ `/openapi/v1.json` của `eco-api` (`.NET 10`).
-  3. Mở rộng `src/shared/lib/apiError.js` (đã ánh xạ trước 22 `errorCode` của `BE-02`) cho toàn bộ endpoint mới từ OpenAPI và gỡ fallback legacy `{ message }` khi `BE-07` xong `Modules.Identity`.
+  3. Mở rộng `src/shared/lib/apiError.js` (đã ánh xạ trước 28 `errorCode` của `BE-02` + `BE-03`/`FE-04`) cho toàn bộ endpoint mới từ OpenAPI và gỡ fallback legacy `{ message }` khi `BE-07` xong `Modules.Identity`.
 - **Tiêu chí hoàn thành:** `npm run typecheck` pass; không còn tự viết tay type DTO trùng với Backend.
 
 #### `FE-06` — Feature-Based Refactor, `*Page.tsx` Naming & Perf Hardening
@@ -84,7 +84,7 @@
 ### Phase 3 — Testing, Game *Chạm* & AI Assistant UI
 
 #### `FE-07` — Frontend Automated Test Pyramid
-- **Hiện trạng:** Đã có `25` Vitest unit tests (`env`, `tokenStore`, `httpClient`, `apiError`) + `npm test` trên CI từ `FE-02`; chưa có RTL component integration, MSW & Playwright E2E.
+- **Hiện trạng:** Đã có `47` Vitest unit tests (6 file: `env`, `tokenStore`, `httpClient`, `apiError`, `idempotency`, `proxy`) + `npm test` trên CI từ `FE-02`/`FE-04`; chưa có RTL component integration, MSW & Playwright E2E.
 - **Các bước xử lý:**
   1. Mở rộng nền tảng **Vitest** (`FE-02`) với **React Testing Library + MSW** kiểm thử `AdminRoute`, component integration, form validation và `DOMPurify`.
   2. Thêm **Playwright** smoke E2E cho luồng Login, Donate và tạo bài viết Community.
