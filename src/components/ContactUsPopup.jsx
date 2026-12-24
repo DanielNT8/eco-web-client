@@ -2,6 +2,8 @@ import React, { useState } from "react";
 import { FaHeart } from "react-icons/fa";
 import api from "../utils/api";
 import { getApiErrorMessage } from "../shared/lib/apiError";
+import TurnstileWidget from "../shared/components/TurnstileWidget";
+import { env } from "../shared/config/env";
 
 export default function ContactUsPopup({ isOpen, onClose }) {
   const [formData, setFormData] = useState({
@@ -9,6 +11,8 @@ export default function ContactUsPopup({ isOpen, onClose }) {
     contact: "",
     message: ""
   });
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [turnstileResetSignal, setTurnstileResetSignal] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
 
   const handleChange = (e) => {
@@ -35,15 +39,26 @@ export default function ContactUsPopup({ isOpen, onClose }) {
     e.preventDefault();
     if (isLoading) return;
 
+    if (env.VITE_TURNSTILE_SITE_KEY && !turnstileToken) {
+      alert("Vui lòng hoàn thành bước xác minh bảo mật trước khi tiếp tục.");
+      return;
+    }
+
     try {
       setIsLoading(true);
       
       // Gọi API POST /api/contacts
-      await api.post("/api/contacts", {
-        userName: formData.name.trim(),
-        contactInfo: formData.contact.trim(),
-        message: formData.message.trim()
-      });
+      await api.post(
+        "/api/contacts",
+        {
+          userName: formData.name.trim(),
+          contactInfo: formData.contact.trim(),
+          message: formData.message.trim()
+        },
+        turnstileToken
+          ? { headers: { "X-Turnstile-Token": turnstileToken } }
+          : undefined
+      );
 
       // Thông báo thành công
       alert("Gửi liên hệ thành công!");
@@ -64,6 +79,8 @@ export default function ContactUsPopup({ isOpen, onClose }) {
       );
       alert(errorMessage);
     } finally {
+      setTurnstileToken("");
+      setTurnstileResetSignal((prev) => prev + 1);
       setIsLoading(false);
     }
   };
@@ -75,6 +92,8 @@ export default function ContactUsPopup({ isOpen, onClose }) {
       contact: "",
       message: ""
     });
+    setTurnstileToken("");
+    setTurnstileResetSignal((prev) => prev + 1);
     onClose();
   };
 
@@ -82,7 +101,7 @@ export default function ContactUsPopup({ isOpen, onClose }) {
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-[30px] p-15 max-w-3xl w-full h-[550px] mx-4 relative shadow-2xl overflow-hidden">
+      <div className="bg-white rounded-[30px] p-15 max-w-3xl w-full min-h-[550px] max-h-[90vh] mx-4 relative shadow-2xl overflow-y-auto">
         {/* Close Button */}
         <button
           onClick={handleClose}
@@ -164,6 +183,17 @@ export default function ContactUsPopup({ isOpen, onClose }) {
               
              </div>
            </div>
+
+          {/* Turnstile Verification */}
+          <div className="flex justify-end">
+            <TurnstileWidget
+              onVerify={(token) => setTurnstileToken(token)}
+              onExpire={() => setTurnstileToken("")}
+              onError={() => setTurnstileToken("")}
+              resetSignal={turnstileResetSignal}
+              theme="light"
+            />
+          </div>
 
           {/* Send Button */}
           <div className="flex justify-end">
