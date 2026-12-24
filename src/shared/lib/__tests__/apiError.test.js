@@ -4,7 +4,7 @@ import {
   getApiErrorMessage,
 } from '../apiError';
 
-const CANONICAL_BE02_ERROR_CODES = [
+const CANONICAL_ERROR_CODES = [
   'VALIDATION_FAILED',
   'AUTH_UNAUTHORIZED',
   'AUTH_FORBIDDEN',
@@ -23,20 +23,26 @@ const CANONICAL_BE02_ERROR_CODES = [
   'EVENT_ALREADY_REGISTERED',
   'DONATION_INVALID_AMOUNT',
   'PAYMENT_CREATION_FAILED',
+  'PAYMENT_IDEMPOTENCY_KEY_REQUIRED',
+  'PAYMENT_IDEMPOTENCY_KEY_INVALID',
+  'PAYMENT_IDEMPOTENCY_CONFLICT',
+  'PAYMENT_WEBHOOK_INVALID_SIGNATURE',
+  'PAYMENT_WEBHOOK_AMOUNT_MISMATCH',
   'MEDIA_FILE_REQUIRED',
   'MEDIA_INVALID_FILE_TYPE',
   'MEDIA_FILE_TOO_LARGE',
   'MEDIA_UPLOAD_FAILED',
+  'TURNSTILE_VERIFICATION_FAILED',
 ];
 
 describe('PROBLEM_DETAILS_ERROR_MESSAGES and getApiErrorMessage', () => {
-  it('maps all 22 canonical BE-02 errorCodes to non-empty Vietnamese UI messages', () => {
-    expect(Object.keys(PROBLEM_DETAILS_ERROR_MESSAGES)).toHaveLength(22);
+  it('maps all 28 canonical BE-03/FE-04 errorCodes to non-empty Vietnamese UI messages', () => {
+    expect(Object.keys(PROBLEM_DETAILS_ERROR_MESSAGES)).toHaveLength(28);
     expect(Object.keys(PROBLEM_DETAILS_ERROR_MESSAGES)).toEqual(
-      CANONICAL_BE02_ERROR_CODES
+      CANONICAL_ERROR_CODES
     );
 
-    for (const errorCode of CANONICAL_BE02_ERROR_CODES) {
+    for (const errorCode of CANONICAL_ERROR_CODES) {
       const error = {
         response: {
           status: errorCode === 'INTERNAL_SERVER_ERROR' ? 500 : 400,
