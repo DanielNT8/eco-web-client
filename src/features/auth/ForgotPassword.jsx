@@ -1,16 +1,21 @@
 import React, { useState } from "react";
 import { IoLeafOutline } from "react-icons/io5";
 import { useAuth } from "../../contexts/AuthContext";
+import TurnstileWidget from "../../shared/components/TurnstileWidget";
+import { env } from "../../shared/config/env";
 import logo from "../../assets/homepage/logo-green.png";
 
 export default function ForgotPassword({ onSwitch }) {
   const [email, setEmail] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [turnstileResetSignal, setTurnstileResetSignal] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
   const { forgotPassword } = useAuth();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (isLoading) return;
     setError("");
 
     if (!email) {
@@ -18,9 +23,16 @@ export default function ForgotPassword({ onSwitch }) {
       return;
     }
 
+    if (env.VITE_TURNSTILE_SITE_KEY && !turnstileToken) {
+      setError("Vui lòng hoàn thành bước xác minh bảo mật trước khi tiếp tục.");
+      return;
+    }
+
     setIsLoading(true);
-    const result = await forgotPassword(email);
+    const result = await forgotPassword(email, turnstileToken);
     setIsLoading(false);
+    setTurnstileToken("");
+    setTurnstileResetSignal((prev) => prev + 1);
 
     if (result.success) {
       alert(result.message);
@@ -106,6 +118,16 @@ export default function ForgotPassword({ onSwitch }) {
               >
                 Chưa có tài khoản? Đăng ký
               </button>
+            </div>
+
+            <div className="w-full md:w-[70%] flex justify-center">
+              <TurnstileWidget
+                onVerify={(token) => setTurnstileToken(token)}
+                onExpire={() => setTurnstileToken("")}
+                onError={() => setTurnstileToken("")}
+                resetSignal={turnstileResetSignal}
+                theme="light"
+              />
             </div>
 
             <button

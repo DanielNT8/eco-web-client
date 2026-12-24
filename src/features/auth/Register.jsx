@@ -5,6 +5,8 @@ import { IoLeafOutline } from "react-icons/io5";
 import { useNavigate } from "react-router-dom";
 import { useGoogleLogin } from "@react-oauth/google";
 import { useAuth } from "../../contexts/AuthContext";
+import TurnstileWidget from "../../shared/components/TurnstileWidget";
+import { env } from "../../shared/config/env";
 import {
   validateEmail,
   validateUsername,
@@ -23,6 +25,8 @@ export default function Register({ onSwitch }) {
   });
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [turnstileResetSignal, setTurnstileResetSignal] = useState(0);
   const [passwordStrength, setPasswordStrength] = useState({
     strength: "",
     score: 0,
@@ -46,6 +50,7 @@ export default function Register({ onSwitch }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (isLoading) return;
     setError("");
 
     // Validate Username
@@ -79,14 +84,22 @@ export default function Register({ onSwitch }) {
       return;
     }
 
+    if (env.VITE_TURNSTILE_SITE_KEY && !turnstileToken) {
+      setError("Vui lòng hoàn thành bước xác minh bảo mật trước khi tiếp tục.");
+      return;
+    }
+
     setIsLoading(true);
     const result = await register(
       formData.username,
       formData.email,
       formData.password,
       formData.confirmPassword,
+      turnstileToken,
     );
     setIsLoading(false);
+    setTurnstileToken("");
+    setTurnstileResetSignal((prev) => prev + 1);
 
     if (result.success) {
       // Lưu email để dùng ở trang verify
@@ -275,6 +288,16 @@ export default function Register({ onSwitch }) {
               >
                 Đã có tài khoản? Đăng nhập
               </button>
+            </div>
+
+            <div className="w-full md:w-[70%] flex justify-center py-1">
+              <TurnstileWidget
+                onVerify={(token) => setTurnstileToken(token)}
+                onExpire={() => setTurnstileToken("")}
+                onError={() => setTurnstileToken("")}
+                resetSignal={turnstileResetSignal}
+                theme="light"
+              />
             </div>
 
             <button

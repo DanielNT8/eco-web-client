@@ -6,6 +6,9 @@ import App from "./App.jsx";
 import { BrowserRouter } from "react-router-dom";
 import { AuthProvider } from "./contexts/AuthContext";
 import { env } from "./shared/config/env";
+import { initObservability } from "./shared/lib/observability";
+
+initObservability();
 
 // Google OAuth Client ID (cần cấu hình trong .env)
 const GOOGLE_CLIENT_ID = env.VITE_GOOGLE_CLIENT_ID;

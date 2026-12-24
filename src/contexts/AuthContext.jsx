@@ -80,12 +80,15 @@ export const AuthProvider = ({ children }) => {
     };
   }, []);
 
-  const login = async (email, password) => {
+  const login = async (email, password, turnstileToken) => {
     try {
+      const headers = turnstileToken
+        ? { 'X-Turnstile-Token': turnstileToken }
+        : undefined;
       const response = await authApi.post(
         authEndpoints.login,
         { email, password },
-        { _skipAuthRefresh: true }
+        { _skipAuthRefresh: true, ...(headers ? { headers } : {}) }
       );
       const {
         accessToken: nextAccessToken,
@@ -111,8 +114,17 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  const register = async (username, email, password, confirmPassword) => {
+  const register = async (
+    username,
+    email,
+    password,
+    confirmPassword,
+    turnstileToken
+  ) => {
     try {
+      const headers = turnstileToken
+        ? { 'X-Turnstile-Token': turnstileToken }
+        : undefined;
       const response = await authApi.post(
         authEndpoints.register,
         {
@@ -121,7 +133,7 @@ export const AuthProvider = ({ children }) => {
           password,
           confirmPassword,
         },
-        { _skipAuthRefresh: true }
+        { _skipAuthRefresh: true, ...(headers ? { headers } : {}) }
       );
       return { success: true, message: response.data?.message };
     } catch (error) {
@@ -153,12 +165,15 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  const forgotPassword = async (email) => {
+  const forgotPassword = async (email, turnstileToken) => {
     try {
+      const headers = turnstileToken
+        ? { 'X-Turnstile-Token': turnstileToken }
+        : undefined;
       const response = await authApi.post(
         authEndpoints.forgotPassword,
         { email },
-        { _skipAuthRefresh: true }
+        { _skipAuthRefresh: true, ...(headers ? { headers } : {}) }
       );
       return { success: true, message: response.data?.message };
     } catch (error) {

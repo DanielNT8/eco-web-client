@@ -10,6 +10,8 @@ import { useNavigate } from "react-router-dom";
 import { forests } from "../data/forests";
 import api from "../utils/api";
 import { getApiErrorMessage } from "../shared/lib/apiError";
+import TurnstileWidget from "../shared/components/TurnstileWidget";
+import { env } from "../shared/config/env";
 import logo from "../assets/homepage/logo.png";
 import BackGround from "../assets/homepage/background.png";
 import hero from "../assets/homepage/hero.png";
@@ -39,6 +41,8 @@ export default function HomePage() {
     contact: "",
     message: "",
   });
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [turnstileResetSignal, setTurnstileResetSignal] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
 
   const handleFeedbackChange = (e) => {
@@ -87,13 +91,24 @@ export default function HomePage() {
     e.preventDefault();
     if (isLoading) return;
 
+    if (env.VITE_TURNSTILE_SITE_KEY && !turnstileToken) {
+      alert("Vui lòng hoàn thành bước xác minh bảo mật trước khi tiếp tục.");
+      return;
+    }
+
     try {
       setIsLoading(true);
-      await api.post("/api/feedbacks", {
-        userName: feedbackData.name.trim(),
-        contactInfo: feedbackData.contact.trim(),
-        message: feedbackData.message.trim(),
-      });
+      await api.post(
+        "/api/feedbacks",
+        {
+          userName: feedbackData.name.trim(),
+          contactInfo: feedbackData.contact.trim(),
+          message: feedbackData.message.trim(),
+        },
+        turnstileToken
+          ? { headers: { "X-Turnstile-Token": turnstileToken } }
+          : undefined
+      );
 
       alert("Gửi góp ý thành công!");
 
@@ -112,6 +127,8 @@ export default function HomePage() {
       );
       alert(errorMessage);
     } finally {
+      setTurnstileToken("");
+      setTurnstileResetSignal((prev) => prev + 1);
       setIsLoading(false);
     }
   };
@@ -202,6 +219,8 @@ export default function HomePage() {
       const newState = !prev;
       if (newState) {
         setTimeout(resizeTextarea, 100);
+      } else {
+        setTurnstileToken("");
       }
       return newState;
     });
@@ -479,7 +498,7 @@ export default function HomePage() {
 
           {showForm && (
             <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 lg:absolute lg:inset-auto lg:bg-transparent lg:right-[7vw] 2xl:right-[8vw] lg:top-[0vh] 2xl:top-[8vh] lg:block">
-              <div className="w-[90%] max-w-[550px] lg:w-[36vw] 2xl:w-[36vw] lg:translate-y-20 bg-[#1a1a1a] lg:bg-white/10 backdrop-blur-lg border border-white rounded-3xl p-6 lg:p-[2vw] 2xl:p-[2vw] text-white shadow-2xl">
+              <div className="w-[90%] max-w-[550px] lg:w-[36vw] 2xl:w-[36vw] lg:translate-y-20 max-h-[90vh] lg:max-h-[calc(90vh-5rem)] overflow-y-auto bg-[#1a1a1a] lg:bg-white/10 backdrop-blur-lg border border-white rounded-3xl p-6 lg:p-[2vw] 2xl:p-[2vw] text-white shadow-2xl">
                 <div className="flex items-center justify-between mb-6 lg:mb-8">
                   <div className="flex-1 border-t border-white mr-4"></div>
                   <h3 className="text-xl lg:text-xl xl:xl 2xl:text-3xl font-bold text-white mb-0">
@@ -565,6 +584,15 @@ export default function HomePage() {
                     >
                       Chúng tôi có thể công khai góp ý của bạn không?
                     </label>
+                  </div>
+                  <div className="flex justify-center mt-2">
+                    <TurnstileWidget
+                      onVerify={(token) => setTurnstileToken(token)}
+                      onExpire={() => setTurnstileToken("")}
+                      onError={() => setTurnstileToken("")}
+                      resetSignal={turnstileResetSignal}
+                      theme="dark"
+                    />
                   </div>
                   <div className="flex justify-center mt-6">
                     <button

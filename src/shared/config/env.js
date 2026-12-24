@@ -57,6 +57,30 @@ const optionalPathSchema = z.preprocess(
     .optional()
 );
 
+const optionalHttpsUrlSchema = z.preprocess(
+  (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),
+  z
+    .string()
+    .trim()
+    .refine(
+      (value) => {
+        try {
+          const parsed = new URL(value);
+          return parsed.protocol === 'https:';
+        } catch {
+          return false;
+        }
+      },
+      { message: 'must be a valid https:// URL' }
+    )
+    .optional()
+);
+
+const optionalNonEmptyStringSchema = z.preprocess(
+  (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),
+  z.string().trim().min(1).optional()
+);
+
 /**
  * Validates and normalizes Vite environment configuration.
  * Defaults local URLs only when DEV === true and PROD !== true; fails fast in production.
@@ -78,7 +102,23 @@ export function parseEnv(rawEnv = {}) {
       rawEnv?.VITE_GOOGLE_CLIENT_ID === undefined
         ? DEFAULT_GOOGLE_CLIENT_ID
         : rawEnv.VITE_GOOGLE_CLIENT_ID,
+    VITE_TURNSTILE_SITE_KEY:
+      rawEnv?.VITE_TURNSTILE_SITE_KEY === undefined && isDev
+        ? ''
+        : rawEnv?.VITE_TURNSTILE_SITE_KEY,
+    VITE_SENTRY_DSN: rawEnv?.VITE_SENTRY_DSN,
+    VITE_CF_WEB_ANALYTICS_TOKEN: rawEnv?.VITE_CF_WEB_ANALYTICS_TOKEN,
   };
+
+  const turnstileSiteKeySchema = isDev
+    ? z.string().trim()
+    : z
+        .string({
+          required_error: 'is required in production',
+          invalid_type_error: 'must be a string',
+        })
+        .trim()
+        .min(1, 'is required in production');
 
   const schema = z.object({
     VITE_AUTH_TRANSPORT: z
@@ -88,6 +128,9 @@ export function parseEnv(rawEnv = {}) {
     VITE_AUTH_API_BASE_URL: baseUrlSchema,
     VITE_AUTH_RESEND_PATH: optionalPathSchema,
     VITE_GOOGLE_CLIENT_ID: z.string().trim().min(1, 'cannot be empty'),
+    VITE_TURNSTILE_SITE_KEY: turnstileSiteKeySchema,
+    VITE_SENTRY_DSN: optionalHttpsUrlSchema,
+    VITE_CF_WEB_ANALYTICS_TOKEN: optionalNonEmptyStringSchema,
   });
 
   const result = schema.safeParse(candidate);
@@ -102,6 +145,12 @@ export function parseEnv(rawEnv = {}) {
   if (isDev && result.data.VITE_GOOGLE_CLIENT_ID === DEFAULT_GOOGLE_CLIENT_ID) {
     console.warn(
       '[env] VITE_GOOGLE_CLIENT_ID is using the placeholder value. Set your real Client ID in .env for Google OAuth.'
+    );
+  }
+
+  if (isDev && !result.data.VITE_TURNSTILE_SITE_KEY) {
+    console.warn(
+      '[env] VITE_TURNSTILE_SITE_KEY is not set. Cloudflare Turnstile widget is disabled in local development.'
     );
   }
 

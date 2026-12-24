@@ -14,7 +14,7 @@
 - **DON'T:** Mutate state arrays in-place (`.sort()`), trigger `useEffect` fetch waterfalls (use TanStack Query v5), or use `any` in TypeScript.
 
 ## 3. Auth, Security & Localization
-- **DO:** Validate `import.meta.env.VITE_*` with Zod at boot; route Web API calls through `/api/*` (Cloudflare Pages Functions proxy) with `credentials: 'include'` (`HttpOnly; Secure; SameSite=Lax`) and a single-flight 401 refresh lock across ALL API calls.
-- **DO:** Guard `/admin/*` with `<AdminRoute>`, sanitize HTML via `DOMPurify`, add Cloudflare Turnstile on Auth/Donation/Inquiry forms, and use Direct Signed Upload straight to Cloudinary.
+- **DO:** Validate `import.meta.env.VITE_*` with Zod at boot (`!trimmed.startsWith('//')` for relative paths); route Web API calls through `/api/*` (Cloudflare Pages Functions proxy) with `credentials: 'include'` (`HttpOnly; Secure; SameSite=Lax`) and a single-flight 401 refresh lock across ALL API calls.
+- **DO:** Guard `/admin/*` with `<AdminRoute>`, wrap `window.localStorage` getter access in `try/catch`, guard auth-failure redirects when `window.location.pathname === '/login'`, sanitize HTML via `DOMPurify`, add Cloudflare Turnstile on Auth/Donation/Inquiry forms, and use Direct Signed Upload straight to Cloudinary.
 - **DO:** Map Backend English `errorCode` (`ProblemDetails`) to Vietnamese/English UI copy on the Frontend.
-- **DON'T:** Use `process.env.NODE_ENV`, hardcode backend URLs, store refresh tokens in `localStorage`, call `JSON.parse` unguarded, or commit `.env` / `.exe` installers to Git.
+- **DON'T:** Use `process.env.NODE_ENV`, hardcode backend URLs, store refresh tokens in `localStorage`, allow unchecked `startsWith('/')` URL validation (admits `//host`), trigger blind `/login` reloads during 401 recovery, call `JSON.parse` unguarded, or commit `.env` / `.exe` installers to Git.

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Header from "../components/Header";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
@@ -6,6 +6,9 @@ import SocialLinks from "../components/SocialLinks";
 import sponsorBg from "../assets/get_involved/sponsor/img.png";
 import api from "../utils/api";
 import { getApiErrorMessage } from "../shared/lib/apiError";
+import { createIdempotencyManager } from "../shared/lib/idempotency";
+import TurnstileWidget from "../shared/components/TurnstileWidget";
+import { env } from "../shared/config/env";
 
 export default function Sponsor() {
   // --- STATE TỪ CODE MỚI ---
@@ -18,6 +21,9 @@ export default function Sponsor() {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage] = useState(10);
   const [description, setDescription] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [turnstileResetSignal, setTurnstileResetSignal] = useState(0);
+  const idempotencyRef = useRef(createIdempotencyManager());
 
   const amounts = [
     "10.000",
@@ -82,38 +88,68 @@ export default function Sponsor() {
     e.stopPropagation();
     if (isLoading) return;
 
+    const raw =
+      customAmount && customAmount.trim().length > 0
+        ? customAmount
+        : selectedAmount;
+    const normalized = parseInt(raw.replace(/\D/g, ""), 10) || 0;
+    if (normalized <= 0) {
+      alert("Vui lòng nhập số tiền hợp lệ");
+      return;
+    }
+
+    if (env.VITE_TURNSTILE_SITE_KEY && !turnstileToken) {
+      alert("Vui lòng hoàn thành bước xác minh bảo mật trước khi tiếp tục.");
+      return;
+    }
+
     try {
       setIsLoading(true);
-      const raw =
-        customAmount && customAmount.trim().length > 0
-          ? customAmount
-          : selectedAmount;
-      const normalized = parseInt(raw.replace(/\D/g, ""), 10) || 0;
-      if (normalized <= 0) {
-        alert("Vui lòng nhập số tiền hợp lệ");
-        setIsLoading(false);
-        return;
-      }
-
-      const response = await api.post("/api/donations", {
+      const normalizedDescription =
+        description.trim() || "Ung ho quy moi truong";
+      const idempotencyKey = idempotencyRef.current.getKey({
         amount: normalized,
-        description: description.trim() || "Ung ho quy moi truong",
+        description: normalizedDescription,
       });
+
+      const headers = {
+        "Idempotency-Key": idempotencyKey,
+        ...(turnstileToken ? { "X-Turnstile-Token": turnstileToken } : {}),
+      };
+
+      const response = await api.post(
+        "/api/donations",
+        {
+          amount: normalized,
+          description: normalizedDescription,
+        },
+        { headers }
+      );
 
       const data = response.data;
       if (data?.checkoutUrl) {
         window.location.href = data.checkoutUrl;
       } else {
+        idempotencyRef.current.reset();
         alert("Không nhận được đường dẫn thanh toán");
       }
     } catch (err) {
       console.error(err);
+      const errorCode = err?.response?.data?.errorCode;
+      if (
+        errorCode === "PAYMENT_IDEMPOTENCY_CONFLICT" ||
+        errorCode === "PAYMENT_IDEMPOTENCY_KEY_INVALID"
+      ) {
+        idempotencyRef.current.reset();
+      }
       const errorMessage = getApiErrorMessage(
         err,
         "Tạo liên kết thanh toán thất bại. Vui lòng thử lại."
       );
       alert(errorMessage);
     } finally {
+      setTurnstileToken("");
+      setTurnstileResetSignal((prev) => prev + 1);
       setIsLoading(false);
     }
   };
@@ -235,6 +271,17 @@ export default function Sponsor() {
                     className="w-full p-2.5 lg:p-[0.8vw] rounded-lg border border-[#D68C45] focus:outline-none focus:bg-gray-50 resize-none text-gray-700 text-sm lg:text-base 2xl:text-lg"
                   />
                 </div>
+              </div>
+
+              {/* Turnstile Verification */}
+              <div className="flex justify-center mb-4">
+                <TurnstileWidget
+                  onVerify={(token) => setTurnstileToken(token)}
+                  onExpire={() => setTurnstileToken("")}
+                  onError={() => setTurnstileToken("")}
+                  resetSignal={turnstileResetSignal}
+                  theme="light"
+                />
               </div>
 
               {/* Sponsor Now Button */}

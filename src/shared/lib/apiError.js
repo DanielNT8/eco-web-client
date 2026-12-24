@@ -1,6 +1,6 @@
 /**
  * Canonical RFC 7807 ProblemDetails errorCode -> Vietnamese UI message mapping.
- * Synced 1-to-1 with eco-api EcoBO/Common/ErrorCodes.cs (22 codes).
+ * Synced 1-to-1 with eco-api EcoBO/Common/ErrorCodes.cs (28 codes).
  */
 export const PROBLEM_DETAILS_ERROR_MESSAGES = Object.freeze({
   VALIDATION_FAILED: 'Dữ liệu nhập vào chưa hợp lệ. Vui lòng kiểm tra lại.',
@@ -21,10 +21,16 @@ export const PROBLEM_DETAILS_ERROR_MESSAGES = Object.freeze({
   EVENT_ALREADY_REGISTERED: 'Bạn hoặc email này đã đăng ký sự kiện này rồi.',
   DONATION_INVALID_AMOUNT: 'Số tiền ủng hộ phải lớn hơn 0.',
   PAYMENT_CREATION_FAILED: 'Không thể khởi tạo liên kết thanh toán. Vui lòng thử lại.',
+  PAYMENT_IDEMPOTENCY_KEY_REQUIRED: 'Thiếu mã xác định giao dịch. Vui lòng thử tạo lại liên kết thanh toán.',
+  PAYMENT_IDEMPOTENCY_KEY_INVALID: 'Mã xác định giao dịch không hợp lệ. Vui lòng thử lại.',
+  PAYMENT_IDEMPOTENCY_CONFLICT: 'Thông tin thanh toán đã thay đổi so với yêu cầu trước đó. Vui lòng thử lại.',
+  PAYMENT_WEBHOOK_INVALID_SIGNATURE: 'Chữ ký xác thực giao dịch không hợp lệ.',
+  PAYMENT_WEBHOOK_AMOUNT_MISMATCH: 'Số tiền thanh toán không khớp với đơn hàng.',
   MEDIA_FILE_REQUIRED: 'Vui lòng chọn tệp ảnh hoặc video.',
   MEDIA_INVALID_FILE_TYPE: 'Định dạng tệp không được hỗ trợ.',
   MEDIA_FILE_TOO_LARGE: 'Dung lượng tệp vượt quá giới hạn cho phép.',
   MEDIA_UPLOAD_FAILED: 'Tải tệp lên thất bại. Vui lòng thử lại.',
+  TURNSTILE_VERIFICATION_FAILED: 'Xác minh bảo mật thất bại. Vui lòng hoàn thành bước xác thực và thử lại.',
 });
 
 function extractFirstValidationError(errors) {
