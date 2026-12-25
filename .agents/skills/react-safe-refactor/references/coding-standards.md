@@ -15,6 +15,7 @@
 
 ## 3. Auth, Security & Localization
 - **DO:** Validate `import.meta.env.VITE_*` with Zod at boot (`!trimmed.startsWith('//')` for relative paths); route Web API calls through `/api/*` (Cloudflare Pages Functions proxy) with `credentials: 'include'` (`HttpOnly; Secure; SameSite=Lax`) and a single-flight 401 refresh lock across ALL API calls.
+- **DO:** Normalize Edge proxy paths (collapse repeated `//`, strip trailing `/`, and lowercase) before matching protected/auth routes against case-insensitive ASP.NET Core endpoints, and reset client `Idempotency-Key` on `409` / `PAYMENT_IDEMPOTENCY_KEY_INVALID` responses.
 - **DO:** Guard `/admin/*` with `<AdminRoute>`, wrap `window.localStorage` getter access in `try/catch`, guard auth-failure redirects when `window.location.pathname === '/login'`, sanitize HTML via `DOMPurify`, add Cloudflare Turnstile on Auth/Donation/Inquiry forms, and use Direct Signed Upload straight to Cloudinary.
 - **DO:** Map Backend English `errorCode` (`ProblemDetails`) to Vietnamese/English UI copy on the Frontend.
 - **DON'T:** Use `process.env.NODE_ENV`, hardcode backend URLs, store refresh tokens in `localStorage`, allow unchecked `startsWith('/')` URL validation (admits `//host`), trigger blind `/login` reloads during 401 recovery, call `JSON.parse` unguarded, or commit `.env` / `.exe` installers to Git.
