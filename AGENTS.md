@@ -13,7 +13,7 @@
 
 ## 3. Hard Rules
 - **Spec-First:** Never implement features/refactors touching > 2 files without an `APPROVED` spec in `docs/specs/<slug>.md`.
-- **Git PR Flow:** Implement every slice on a `feat/*|fix/*|docs/*` branch -> open 1 single PR -> wait for green CI -> merge into `main` (NEVER push directly to `main`).
+- **Git PR Flow:** Implement every slice on a `feat/*|fix/*|docs/*|chore/*` branch -> push and open 1 single PR via `gh pr create` -> **NEVER auto-merge** (always return the PR URL so the owner verifies green CI and manually Squash-and-merges into `main`; NEVER push directly to `main`).
 - **Secret Boundary:** NEVER read, list (`dotnet user-secrets list`), or modify real `.env` files, `UserSecrets` (`secrets.json`), or Render/Vercel/Cloudflare env vars; only update empty/placeholder templates (`.env.example`, `appsettings.json`).
 - **Pre-PR Verification Gate:** After lint/test/build/`pr-reviewer` PASS, always stop before committing, pushing, or opening a PR and print any newly added config template keys so the owner can verify locally first.
 - **Rule Evolution:** Whenever the owner introduces a new long-term workflow or standard, proactively propose updating `AGENTS.md` or the relevant skill and wait for explicit approval before editing.
